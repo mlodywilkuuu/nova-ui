@@ -1,0 +1,26 @@
+{
+  "build": {
+    "appId": "pl.novaui.app",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "productName": "Nova UI",
+    "win": {
+      "target": "portable"
+    }
+  },
+  "description": "Nowoczesny pasek i personalizacja Windows",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "main": "src/main.js",
+  "name": "nova-ui",
+  "scripts": {
+    "dist": "electron-builder --win portable",
+    "start": "electron ."
+  },
+  "version": "0.2.0"
+}
