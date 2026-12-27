@@ -19,12 +19,12 @@ small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
 <button class="nav active" data-go="home-card">⌂ Strona główna</button>
 <button class="nav" data-go="modules-card">⚙ Ogólne / Moduły</button>
 <button class="nav" data-go="themes-card">🛡 Motywy</button>
-<button class="nav" data-go="apps-card">▦ Zasoby</button>
+<button class="nav" data-go="apps-card">▦ Aplikacje i foldery</button>
+<button class="nav" data-go="widgets-card">▣ Widżety</button>
 <button class="nav" data-go="look-card">▭ Dok / pasek zadań</button>
 <button class="nav" data-go="icons-card">✦ Fantazyjny pasek narzędzi</button>
 <button class="nav" data-go="anim-card">▦ Menedżer okien i animacje</button>
-<button class="nav" data-go="css-card">▤ Własny CSS</button>
-<div class="side-foot">Wersja 0.4.0<br>Aktualizacje z GitHub</div>
+<div class="side-foot">Wersja 0.6.0<br>Aktualizacje z GitHub</div>
 </aside><div id="content">
 <header><h1>Nova <span>UI</span></h1><p>Twój pasek, ikony, foldery i animacje. Zmiany zapisują się od razu.</p></header>
 <main>
@@ -38,12 +38,18 @@ small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
 <label>Wyspa <input type="checkbox" id="modIsland"></label>
 <label>Menu aplikacji <input type="checkbox" id="modMenu"></label>
 <label>Zegar <input type="checkbox" id="modClock"></label>
+<label>Ukryj pasek Windows <input type="checkbox" id="hideWin"></label>
 </section>
 <section class="card wide" id="anim-card"><h2>Animacje wszystkiego</h2>
 <label>Włącz animacje <input type="checkbox" id="animations"></label>
 <label>Styl animacji <select id="animation2"><option value="bounce">Podskok</option><option value="zoom">Powiększenie</option><option value="slide">Uniesienie</option><option value="spin">Obrót</option><option value="none">Brak</option></select></label>
 <label>Szybkość <input type="range" id="speed2" min="80" max="600"></label>
 <p><small>Dotyczy paska, wyspy, menu i ikon.</small></p></section>
+<section class="card wide" id="widgets-card"><h2>Widżety na pulpit</h2>
+<label>Widżety włączone <input type="checkbox" id="modWidgets"></label>
+<label>Zegar <input type="checkbox" id="widgetClock"></label>
+<label>Pogoda (Białystok, na żywo) <input type="checkbox" id="widgetWeather"></label>
+<p><small>Widżety możesz przeciągać po pulpicie.</small></p></section>
 <section class="card wide" id="themes-card"><h2>Motywy</h2><div class="themes" id="themes"></div></section>
 <section class="card" id="look-card"><h2>Wygląd paska</h2>
 <label>Pozycja <select id="position"><option value="bottom">Dół</option><option value="top">Góra</option><option value="left">Lewo</option><option value="right">Prawo</option></select></label>
@@ -66,14 +72,6 @@ small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
 <div class="row"><button id="addApp">+ Dodaj aplikację</button><button id="addFolder" class="ghost">+ Dodaj folder</button>
 <button id="reset" class="ghost">Przywróć domyślne</button><button id="update" class="ghost">Sprawdź aktualizację z GitHub</button></div>
 <p><small>Ikony możesz zmieniać, wpisując emoji. Folder otwiera się po kliknięciu na pasku.</small></p></section>
-<section class="card wide" id="css-card"><h2>Własny CSS</h2>
-<p><small>Wklej kod albo wgraj plik .css. Działa na pasek, wyspę i menu. Przykład: <code>#dock{border-radius:999px} .item{border-radius:50%}</code></small></p>
-<textarea id="css" rows="9" style="width:100%;background:#11111c;color:#d8b4fe;border:1px solid #333344;border-radius:14px;padding:14px;font-family:Consolas,monospace" placeholder="#dock { ... }"></textarea>
-<div class="row" style="margin-top:12px"><button id="applyCss">Zastosuj CSS</button>
-<button id="uploadCss" class="ghost">Wgraj plik .css</button>
-<button id="clearCss" class="ghost">Wyczyść CSS</button>
-<button id="exportTheme" class="ghost">Eksportuj motyw</button>
-<button id="importTheme" class="ghost">Importuj motyw</button></div></section>
 </main></div></div>
 <script>
 let cfg;
@@ -100,33 +98,49 @@ document.getElementById('addApp').onclick=async()=>{const a=await nova.pickApp()
 document.getElementById('addFolder').onclick=()=>{cfg.items.push({type:'folder',name:'Nowy folder',icon:'🗂️',children:[{name:'Notatnik',icon:'📝',path:'notepad.exe'},{name:'Kalkulator',icon:'🧮',path:'calc.exe'}]});save({items:cfg.items})};
 document.getElementById('update').onclick=()=>nova.checkUpdate();
 document.getElementById('reset').onclick=async()=>{cfg=await nova.reset();render(false)};
-document.getElementById('applyCss').onclick=()=>save({customCss:document.getElementById('css').value});
-document.getElementById('uploadCss').onclick=async()=>{const css=await nova.pickCss();if(css!==null){document.getElementById('css').value=css;save({customCss:css})}};
-document.getElementById('clearCss').onclick=()=>{document.getElementById('css').value='';save({customCss:''})};
+
 document.getElementById('exportTheme').onclick=()=>nova.exportTheme();
-document.getElementById('importTheme').onclick=async()=>{const c=await nova.importTheme();if(c){cfg=c;document.getElementById('css').value=c.customCss||'';render(false)}};
+document.getElementById('importTheme').onclick=async()=>{const c=await nova.importTheme();if(c){cfg=c;render(false)}};
+function showPage(id){document.querySelectorAll('main .card').forEach(c=>c.style.display=c.id===id?'':'none');window.scrollTo(0,0)}
+showPage('home-card');
 function wireModules(){
  const m=cfg.modules||{};
  for(const [id,key] of [['modDock','dock'],['modIsland','island'],['modMenu','menu'],['modClock','clock']]){
   const el=document.getElementById(id); el.checked=m[key]!==false;
   el.onchange=()=>save({modules:{...(cfg.modules||{}),[key]:el.checked}});
  }
+ const mw=document.getElementById('modWidgets'); mw.checked=cfg.modules?.widgets!==false;
+ mw.onchange=()=>save({modules:{...(cfg.modules||{}),widgets:mw.checked}});
+ for(const [id,key] of [['widgetClock','clock'],['widgetWeather','weather']]){
+  const el=document.getElementById(id); el.checked=cfg.widgets?.[key]!==false;
+  el.onchange=()=>save({widgets:{...(cfg.widgets||{}),[key]:el.checked}});
+ }
+ const hw=document.getElementById('hideWin'); hw.checked=cfg.hideWindowsTaskbar!==false; hw.onchange=()=>save({hideWindowsTaskbar:hw.checked});
  const an=document.getElementById('animations'); an.checked=cfg.animations!==false;
  an.onchange=()=>save({animations:an.checked});
  const a2=document.getElementById('animation2'); a2.value=cfg.animation; a2.onchange=()=>save({animation:a2.value});
  const s2=document.getElementById('speed2'); s2.value=cfg.speed; s2.oninput=()=>save({speed:+s2.value});
 }
-document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{function wireModules(){
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{function showPage(id){document.querySelectorAll('main .card').forEach(c=>c.style.display=c.id===id?'':'none');window.scrollTo(0,0)}
+showPage('home-card');
+function wireModules(){
  const m=cfg.modules||{};
  for(const [id,key] of [['modDock','dock'],['modIsland','island'],['modMenu','menu'],['modClock','clock']]){
   const el=document.getElementById(id); el.checked=m[key]!==false;
   el.onchange=()=>save({modules:{...(cfg.modules||{}),[key]:el.checked}});
  }
+ const mw=document.getElementById('modWidgets'); mw.checked=cfg.modules?.widgets!==false;
+ mw.onchange=()=>save({modules:{...(cfg.modules||{}),widgets:mw.checked}});
+ for(const [id,key] of [['widgetClock','clock'],['widgetWeather','weather']]){
+  const el=document.getElementById(id); el.checked=cfg.widgets?.[key]!==false;
+  el.onchange=()=>save({widgets:{...(cfg.widgets||{}),[key]:el.checked}});
+ }
+ const hw=document.getElementById('hideWin'); hw.checked=cfg.hideWindowsTaskbar!==false; hw.onchange=()=>save({hideWindowsTaskbar:hw.checked});
  const an=document.getElementById('animations'); an.checked=cfg.animations!==false;
  an.onchange=()=>save({animations:an.checked});
  const a2=document.getElementById('animation2'); a2.value=cfg.animation; a2.onchange=()=>save({animation:a2.value});
  const s2=document.getElementById('speed2'); s2.value=cfg.speed; s2.oninput=()=>save({speed:+s2.value});
 }
-document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'})});
-nova.getConfig().then(c=>{cfg=c;document.getElementById('css').value=c.customCss||'';render();wireModules()});nova.onConfig(c=>{cfg=c;render(false)});
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');showPage(b.dataset.go)});
+nova.getConfig().then(c=>{cfg=c;render();wireModules()});nova.onConfig(c=>{cfg=c;render(false)});
 </script></body></html>

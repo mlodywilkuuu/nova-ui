@@ -31,8 +31,8 @@ let dock, settings, tray, island, menuWin;
 const configPath = () => path.join(app.getPath('userData'), 'config.json');
 const defaults = {
   theme: 'glass-dark', accent: '#8b5cf6', blur: 24, opacity: 72, radius: 24,
-  iconSize: 48, spacing: 10, animation: 'bounce', speed: 220, position: 'bottom',
-  showClock: true, showLabels: false, autoHide: false, island: true, customCss: '', modules:{dock:true,island:true,menu:true,clock:true}, animations:true,
+  iconSize: 48, spacing: 10, animation: 'bounce', speed: 220, position: 'bottom', hideWindowsTaskbar: true,
+  showClock: true, showLabels: false, autoHide: false, island: true, customCss: '', modules:{dock:true,island:true,menu:true,clock:true,widgets:true}, widgets:{clock:true,weather:true}, animations:true,
   items: [
     { type:'app', name:'Eksplorator', icon:'📁', path:'explorer.exe' },
     { type:'app', name:'Przeglądarka', icon:'🌐', path:'https://www.google.com' },
@@ -55,13 +55,14 @@ let config = null;
 function dockBounds(){
   const { workArea } = screen.getPrimaryDisplay();
   const horizontal = ['bottom','top'].includes(config.position);
-  const w = horizontal ? Math.min(980, workArea.width-40) : 92;
-  const h = horizontal ? 92 : Math.min(760, workArea.height-40);
-  let x = workArea.x + Math.round((workArea.width-w)/2);
-  let y = workArea.y + workArea.height - h - 12;
-  if(config.position==='top') y = workArea.y + 12;
-  if(config.position==='left'){ x = workArea.x + 12; y = workArea.y + Math.round((workArea.height-h)/2); }
-  if(config.position==='right'){ x = workArea.x + workArea.width - w - 12; y = workArea.y + Math.round((workArea.height-h)/2); }
+  const disp = screen.getPrimaryDisplay().bounds;
+  const w = horizontal ? disp.width : 76;
+  const h = horizontal ? 64 : disp.height;
+  let x = disp.x;
+  let y = disp.y + disp.height - h;
+  if(config.position==='top') y = disp.y;
+  if(config.position==='left'){ x = disp.x; y = disp.y; }
+  if(config.position==='right'){ x = disp.x + disp.width - w; y = disp.y; }
   return { x,y,width:w,height:h };
 }
 function createDock(){
@@ -96,7 +97,26 @@ function createSettings(){
   settings.loadFile(path.join(__dirname,'settings.html'));
   settings.on('closed',()=>settings=null);
 }
+function setWindowsTaskbar(hide){
+  const cmd = hide ? 0 : 5;
+  const ps = `Add-Type -Name W -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr FindWindow(string c,string t); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int n);'; [N.W]::ShowWindow([N.W]::FindWindow('Shell_TrayWnd',$null),${cmd})`;
+  exec(`powershell -NoProfile -Command "${ps.replace(/"/g,'\"')}"`);
+}
+function createWidgets(){
+  for(const type of ['clock','weather']){
+    const on=config.modules?.widgets!==false && config.widgets?.[type]!==false;
+    if(on && !widgetWins[type]){
+      const {workArea}=screen.getPrimaryDisplay();
+      const w=new BrowserWindow({x:workArea.x+workArea.width-360,y:workArea.y+(type==='clock'?70:300),width:340,height:type==='clock'?190:170,frame:false,transparent:true,resizable:false,alwaysOnTop:false,skipTaskbar:true,hasShadow:false,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true}});
+      w.loadFile(path.join(__dirname,'widget.html'),{query:{type}});
+      widgetWins[type]=w; w.on('closed',()=>delete widgetWins[type]);
+    }
+    if(!on && widgetWins[type]){ widgetWins[type].close(); delete widgetWins[type]; }
+  }
+}
 function broadcast(){
+  createWidgets();
+  setWindowsTaskbar(config.hideWindowsTaskbar!==false && config.modules?.dock!==false);
   dock?.setBounds(dockBounds());
   dock?.webContents.send('config', config);
   island?.webContents.send('config', config);
@@ -107,7 +127,7 @@ function broadcast(){
 }
 app.whenReady().then(()=>{
   config = loadConfig();
-  createDock(); createIsland(); createMenu(); createSettings(); setTimeout(()=>checkUpdate(false),3000);
+  createDock(); createIsland(); createMenu(); createWidgets(); createSettings(); setTimeout(()=>checkUpdate(false),3000);
   const icon = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
   try{ tray = new Tray(icon); }catch(e){ tray=null; }
   tray?.setToolTip('Nova UI');
@@ -117,11 +137,13 @@ app.whenReady().then(()=>{
     { type:'separator' }, { label:'Zamknij', click:()=>app.quit() }
   ]));
 });
+app.on('before-quit',()=>setWindowsTaskbar(false));
 app.on('window-all-closed', e=>e.preventDefault());
 
 ipcMain.handle('get-config', ()=>config);
 ipcMain.handle('set-config', (_e,c)=>{ config={...config,...c}; saveConfig(config); broadcast(); return config; });
 ipcMain.handle('open-settings', ()=>createSettings());
+ipcMain.handle('get-icon', async (_e,p)=>{ try{ const img=await app.getFileIcon(p,{size:'large'}); return img.toDataURL(); }catch(e){ return null; } });
 ipcMain.handle('launch', async (_e,p)=>{
   if(!p) return;
   if(/^https?:\/\//i.test(p)) return shell.openExternal(p);

@@ -1,0 +1,24 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:transparent;color:#fff;overflow:hidden}
+#w{margin:8px;padding:22px;border-radius:28px;background:rgba(16,16,26,.72);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.45);-webkit-app-region:drag;cursor:move}
+#time{font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px}#date{opacity:.8;margin-top:6px;font-size:16px}
+#weather{margin-top:18px;display:flex;align-items:center;gap:14px}#temp{font-size:42px;font-weight:750}#desc{opacity:.85;line-height:1.35}
+</style></head><body><div id="w">
+<div id="clockBox"><div id="time">--:--</div><div id="date"></div></div>
+<div id="weather"><div id="temp">--°</div><div id="desc">Ładowanie pogody…</div></div>
+</div><script>
+const type=new URLSearchParams(location.search).get('type')||'both';
+if(type==='clock')document.getElementById('weather').style.display='none';
+if(type==='weather')document.getElementById('clockBox').style.display='none';
+function tick(){const n=new Date();time.textContent=n.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+date.textContent=n.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});}
+tick();setInterval(tick,1000);
+const codes={0:'Bezchmurnie ☀️',1:'Prawie bezchmurnie 🌤️',2:'Częściowe zachmurzenie ⛅',3:'Pochmurno ☁️',45:'Mgła 🌫️',48:'Mgła 🌫️',51:'Mżawka 🌦️',53:'Mżawka 🌦️',55:'Mżawka 🌦️',61:'Deszcz 🌧️',63:'Deszcz 🌧️',65:'Ulewa 🌧️',71:'Śnieg 🌨️',73:'Śnieg 🌨️',75:'Śnieg ❄️',80:'Przelotny deszcz 🌦️',95:'Burza ⛈️'};
+async function weather(lat,lon,city){
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`);
+ const d=await r.json();temp.textContent=Math.round(d.current.temperature_2m)+'°C';
+ desc.innerHTML=`${codes[d.current.weather_code]||'Pogoda'}<br>${city} · wiatr ${Math.round(d.current.wind_speed_10m)} km/h`;
+ }catch(e){desc.textContent='Brak połączenia z pogodą';}
+}
+weather(53.1325,23.1688,'Białystok');setInterval(()=>weather(53.1325,23.1688,'Białystok'),600000);
+</script></body></html>

@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nova', {
   getConfig: () => ipcRenderer.invoke('get-config'),
   setConfig: c => ipcRenderer.invoke('set-config', c),
+  getIcon: p => ipcRenderer.invoke('get-icon', p),
   launch: p => ipcRenderer.invoke('launch', p),
   pickApp: () => ipcRenderer.invoke('pick-app'),
   openSettings: () => ipcRenderer.invoke('open-settings'),
