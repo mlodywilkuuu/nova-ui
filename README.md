@@ -2,12 +2,17 @@
 
 Nowoczesny pasek, wyspa i menu dla Windows. Motywy, ikony, foldery, animacje, własny CSS i automatyczne aktualizacje z GitHub.
 
-## Najnowsza wersja: 0.4.1
+## Najnowsza wersja: 0.5.0
 
 Pobierz z Releases: `Nova-UI-Windows.zip` albo uruchom gotowy plik `Nova UI.exe`.
 Aplikacja przy każdym odpaleniu sprawdza GitHub — jeśli jest nowsza wersja, sama ją pobiera, instaluje i restartuje. Jeśli nie ma, nic nie robi.
 
 ## Co zmieniono
+
+### 0.5.0
+- Dolny pasek na całą szerokość zastępuje pasek Windows
+- Wi-Fi, Bluetooth, głośność i bateria po prawej, jak na pasku Windows
+- Opcja ukrycia paska Windows
 
 ### 0.4.1
 - Poprawka aktualizacji: apka pobiera nową wersję i podmienia plik .exe, zamiast się tylko wyłączać
