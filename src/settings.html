@@ -1,19 +1,51 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Nova UI</title><style>
-*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#4c1d95,transparent),#0b0b12;color:#f4f4f8}
-header{padding:30px 36px 10px}h1{margin:0;font-size:38px}h1 span{color:#a78bfa}p{color:#aaaabc}
-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 36px 40px}.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px;backdrop-filter:blur(18px)}
-.card.wide{grid-column:1/-1}h2{margin:0 0 16px;font-size:18px}label{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:13px 0;color:#dddde8}
-input[type=range]{width:180px;accent-color:#8b5cf6}select,input[type=text],input[type=color]{background:#191925;color:#fff;border:1px solid #333344;border-radius:10px;padding:8px}
-button{background:#8b5cf6;color:#fff;border:0;border-radius:12px;padding:10px 15px;font-weight:650;cursor:pointer}button.ghost{background:#232332}button:hover{filter:brightness(1.15)}
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:linear-gradient(180deg,#f6e8e4,#e8eef7);color:#1c1c26}
+header{padding:26px 32px 6px}h1{margin:0;font-size:38px}h1 span{color:#17b6c9}p{color:#66667a}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 36px 40px}.card{background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:18px;padding:20px;box-shadow:0 8px 30px rgba(80,60,90,.08)}
+.card.wide{grid-column:1/-1}h2{margin:0 0 16px;font-size:18px}label{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:13px 0;color:#2c2c3a}
+input[type=range]{width:180px;accent-color:#8b5cf6}select,input[type=text],input[type=color]{background:#fff;color:#1c1c26;border:1px solid #d8d8e4;border-radius:10px;padding:8px}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:12px;padding:10px 15px;font-weight:650;cursor:pointer}button.ghost{background:#ececf4;color:#1c1c26}button:hover{filter:brightness(1.15)}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.theme{height:72px;border-radius:16px;border:2px solid transparent;display:flex;align-items:end;padding:10px;cursor:pointer;font-weight:700}
 .theme.active{border-color:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:10px;border-radius:14px;margin:8px 0}.item .grow{flex:1}.item input{width:64px;text-align:center}
+.item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.04);padding:10px;border-radius:14px;margin:8px 0}.item .grow{flex:1}.item input{width:64px;text-align:center}
 small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
-</style></head><body>
+#layout{display:flex;min-height:100vh}#sidebar{width:230px;flex:0 0 230px;position:sticky;top:0;height:100vh;padding:18px 12px;border-right:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.45);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:6px}
+.logo{font-size:20px;font-weight:800;padding:4px 10px 20px}.nav{text-align:left;background:transparent;color:#2c2c3a;padding:11px 12px;border-radius:10px;font-weight:600}
+.nav:hover{background:rgba(0,0,0,.05)}.nav.active{background:#17b6c9;color:#fff}
+.side-foot{margin-top:auto;color:#77778a;font-size:12px;line-height:1.5;padding:10px}#content{flex:1;min-width:0}
+@media(max-width:800px){#sidebar{width:64px;flex-basis:64px}.nav{font-size:0}.logo{font-size:0}.side-foot{display:none}}
+</style></head><body><div id="layout"><aside id="sidebar">
+<div class="logo">◆ Nova UI</div>
+<button class="nav active" data-go="home-card">⌂ Strona główna</button>
+<button class="nav" data-go="modules-card">⚙ Ogólne / Moduły</button>
+<button class="nav" data-go="themes-card">🛡 Motywy</button>
+<button class="nav" data-go="apps-card">▦ Zasoby</button>
+<button class="nav" data-go="look-card">▭ Dok / pasek zadań</button>
+<button class="nav" data-go="icons-card">✦ Fantazyjny pasek narzędzi</button>
+<button class="nav" data-go="anim-card">▦ Menedżer okien i animacje</button>
+<button class="nav" data-go="css-card">▤ Własny CSS</button>
+<div class="side-foot">Wersja 0.4.0<br>Aktualizacje z GitHub</div>
+</aside><div id="content">
 <header><h1>Nova <span>UI</span></h1><p>Twój pasek, ikony, foldery i animacje. Zmiany zapisują się od razu.</p></header>
 <main>
-<section class="card wide"><h2>Motywy</h2><div class="themes" id="themes"></div></section>
-<section class="card"><h2>Wygląd paska</h2>
+<section class="card wide" id="home-card" style="padding:0;overflow:hidden">
+<div style="background:linear-gradient(120deg,#1d4ed8,#7c3aed);color:#fff;padding:34px;border-radius:18px">
+<div style="font-size:30px;font-weight:850">◆ Nova UI</div>
+<p style="color:#e0e7ff;font-size:17px;max-width:560px">Twój pulpit, twój styl. Pasek, wyspa, menu, motywy i animacje — wszystko ustawiasz po swojemu.</p>
+</div></section>
+<section class="card wide" id="modules-card"><h2>Moduły</h2>
+<label>Dok / pasek zadań <input type="checkbox" id="modDock"></label>
+<label>Wyspa <input type="checkbox" id="modIsland"></label>
+<label>Menu aplikacji <input type="checkbox" id="modMenu"></label>
+<label>Zegar <input type="checkbox" id="modClock"></label>
+</section>
+<section class="card wide" id="anim-card"><h2>Animacje wszystkiego</h2>
+<label>Włącz animacje <input type="checkbox" id="animations"></label>
+<label>Styl animacji <select id="animation2"><option value="bounce">Podskok</option><option value="zoom">Powiększenie</option><option value="slide">Uniesienie</option><option value="spin">Obrót</option><option value="none">Brak</option></select></label>
+<label>Szybkość <input type="range" id="speed2" min="80" max="600"></label>
+<p><small>Dotyczy paska, wyspy, menu i ikon.</small></p></section>
+<section class="card wide" id="themes-card"><h2>Motywy</h2><div class="themes" id="themes"></div></section>
+<section class="card" id="look-card"><h2>Wygląd paska</h2>
 <label>Pozycja <select id="position"><option value="bottom">Dół</option><option value="top">Góra</option><option value="left">Lewo</option><option value="right">Prawo</option></select></label>
 <label>Kolor akcentu <input type="color" id="accent"></label>
 <label>Rozmycie <input type="range" id="blur" min="0" max="45"></label>
@@ -23,18 +55,18 @@ small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
 <label>Zegar <input type="checkbox" id="showClock"></label>
 <label>Wyspa na górze ekranu <input type="checkbox" id="island"></label>
 </section>
-<section class="card"><h2>Ikony i animacje</h2>
+<section class="card" id="icons-card"><h2>Ikony i animacje</h2>
 <label>Rozmiar ikon <input type="range" id="iconSize" min="34" max="68"></label>
 <label>Odstępy <input type="range" id="spacing" min="2" max="24"></label>
 <label>Animacja <select id="animation"><option value="bounce">Podskok</option><option value="zoom">Powiększenie</option><option value="slide">Uniesienie</option><option value="spin">Obrót</option><option value="none">Brak</option></select></label>
 <label>Szybkość animacji <input type="range" id="speed" min="80" max="600"></label>
 <p><small>Najedź na ikonę na pasku, żeby zobaczyć efekt.</small></p>
 </section>
-<section class="card wide"><h2>Aplikacje i foldery</h2><div id="items"></div>
+<section class="card wide" id="apps-card"><h2>Aplikacje i foldery</h2><div id="items"></div>
 <div class="row"><button id="addApp">+ Dodaj aplikację</button><button id="addFolder" class="ghost">+ Dodaj folder</button>
 <button id="reset" class="ghost">Przywróć domyślne</button><button id="update" class="ghost">Sprawdź aktualizację z GitHub</button></div>
 <p><small>Ikony możesz zmieniać, wpisując emoji. Folder otwiera się po kliknięciu na pasku.</small></p></section>
-<section class="card wide"><h2>Własny CSS</h2>
+<section class="card wide" id="css-card"><h2>Własny CSS</h2>
 <p><small>Wklej kod albo wgraj plik .css. Działa na pasek, wyspę i menu. Przykład: <code>#dock{border-radius:999px} .item{border-radius:50%}</code></small></p>
 <textarea id="css" rows="9" style="width:100%;background:#11111c;color:#d8b4fe;border:1px solid #333344;border-radius:14px;padding:14px;font-family:Consolas,monospace" placeholder="#dock { ... }"></textarea>
 <div class="row" style="margin-top:12px"><button id="applyCss">Zastosuj CSS</button>
@@ -42,7 +74,7 @@ small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
 <button id="clearCss" class="ghost">Wyczyść CSS</button>
 <button id="exportTheme" class="ghost">Eksportuj motyw</button>
 <button id="importTheme" class="ghost">Importuj motyw</button></div></section>
-</main>
+</main></div></div>
 <script>
 let cfg;
 const themes=[['glass-dark','Ciemne szkło','linear-gradient(135deg,#26263a,#0c0c16)'],['glass-light','Jasne szkło','linear-gradient(135deg,#fff,#c7d2fe)'],['midnight','Północ','linear-gradient(135deg,#020617,#1e1b4b)'],['neon','Neon','linear-gradient(135deg,#7c3aed,#db2777)'],['forest','Las','linear-gradient(135deg,#064e3b,#052e16)'],['sunset','Zachód','linear-gradient(135deg,#f97316,#831843)']];
@@ -73,5 +105,28 @@ document.getElementById('uploadCss').onclick=async()=>{const css=await nova.pick
 document.getElementById('clearCss').onclick=()=>{document.getElementById('css').value='';save({customCss:''})};
 document.getElementById('exportTheme').onclick=()=>nova.exportTheme();
 document.getElementById('importTheme').onclick=async()=>{const c=await nova.importTheme();if(c){cfg=c;document.getElementById('css').value=c.customCss||'';render(false)}};
-nova.getConfig().then(c=>{cfg=c;document.getElementById('css').value=c.customCss||'';render()});nova.onConfig(c=>{cfg=c;render(false)});
+function wireModules(){
+ const m=cfg.modules||{};
+ for(const [id,key] of [['modDock','dock'],['modIsland','island'],['modMenu','menu'],['modClock','clock']]){
+  const el=document.getElementById(id); el.checked=m[key]!==false;
+  el.onchange=()=>save({modules:{...(cfg.modules||{}),[key]:el.checked}});
+ }
+ const an=document.getElementById('animations'); an.checked=cfg.animations!==false;
+ an.onchange=()=>save({animations:an.checked});
+ const a2=document.getElementById('animation2'); a2.value=cfg.animation; a2.onchange=()=>save({animation:a2.value});
+ const s2=document.getElementById('speed2'); s2.value=cfg.speed; s2.oninput=()=>save({speed:+s2.value});
+}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{function wireModules(){
+ const m=cfg.modules||{};
+ for(const [id,key] of [['modDock','dock'],['modIsland','island'],['modMenu','menu'],['modClock','clock']]){
+  const el=document.getElementById(id); el.checked=m[key]!==false;
+  el.onchange=()=>save({modules:{...(cfg.modules||{}),[key]:el.checked}});
+ }
+ const an=document.getElementById('animations'); an.checked=cfg.animations!==false;
+ an.onchange=()=>save({animations:an.checked});
+ const a2=document.getElementById('animation2'); a2.value=cfg.animation; a2.onchange=()=>save({animation:a2.value});
+ const s2=document.getElementById('speed2'); s2.value=cfg.speed; s2.oninput=()=>save({speed:+s2.value});
+}
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'})});
+nova.getConfig().then(c=>{cfg=c;document.getElementById('css').value=c.customCss||'';render();wireModules()});nova.onConfig(c=>{cfg=c;render(false)});
 </script></body></html>

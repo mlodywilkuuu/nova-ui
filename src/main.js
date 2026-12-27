@@ -37,7 +37,7 @@ const configPath = () => path.join(app.getPath('userData'), 'config.json');
 const defaults = {
   theme: 'glass-dark', accent: '#8b5cf6', blur: 24, opacity: 72, radius: 24,
   iconSize: 48, spacing: 10, animation: 'bounce', speed: 220, position: 'bottom',
-  showClock: true, showLabels: false, autoHide: false, island: true, customCss: '',
+  showClock: true, showLabels: false, autoHide: false, island: true, customCss: '', modules:{dock:true,island:true,menu:true,clock:true}, animations:true,
   items: [
     { type:'app', name:'Eksplorator', icon:'📁', path:'explorer.exe' },
     { type:'app', name:'Przeglądarka', icon:'🌐', path:'https://www.google.com' },
@@ -106,7 +106,8 @@ function broadcast(){
   dock?.webContents.send('config', config);
   island?.webContents.send('config', config);
   menuWin?.webContents.send('config', config);
-  if(island) config.island ? island.show() : island.hide();
+  if(island) (config.island && config.modules?.island!==false) ? island.show() : island.hide();
+  if(dock) config.modules?.dock===false ? dock.hide() : dock.show();
   settings?.webContents.send('config', config);
 }
 app.whenReady().then(()=>{
@@ -143,7 +144,7 @@ ipcMain.handle('pick-app', async ()=>{
   return { type:'app', name:path.basename(p).replace(/\.(exe|lnk|bat|cmd)$/i,''), icon:'✨', path:p };
 });
 ipcMain.handle('check-update', ()=>checkUpdate(true));
-ipcMain.handle('toggle-menu', ()=>{ if(menuWin.isVisible()) menuWin.hide(); else { menuWin.show(); menuWin.focus(); } });
+ipcMain.handle('toggle-menu', ()=>{ if(config.modules?.menu===false) return; if(menuWin.isVisible()) menuWin.hide(); else { menuWin.show(); menuWin.focus(); } });
 ipcMain.handle('hide-menu', ()=>menuWin?.hide());
 ipcMain.handle('pick-css', async ()=>{
   const r=await dialog.showOpenDialog(settings||dock,{title:'Wybierz plik CSS',properties:['openFile'],filters:[{name:'CSS',extensions:['css']}]});

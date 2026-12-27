@@ -37,12 +37,12 @@ function render(c){
  r.setProperty('--bg',themes[c.theme]||'#11111c');r.setProperty('--accent',c.accent);r.setProperty('--blur',c.blur+'px');
  r.setProperty('--opacity',c.opacity+'%');r.setProperty('--radius',c.radius+'px');r.setProperty('--icon',c.iconSize+'px');
  r.setProperty('--gap',c.spacing+'px');r.setProperty('--speed',c.speed+'ms');
- document.body.className=`anim-${c.animation} ${['left','right'].includes(c.position)?'vertical':''} ${c.autoHide?'autohide':''}`;
+ document.body.className=`anim-${c.animations===false?'none':c.animation} ${['left','right'].includes(c.position)?'vertical':''} ${c.autoHide?'autohide':''}`;
  dock.innerHTML='';
  const start=button({name:'Menu',icon:'◆'});start.onclick=()=>nova.toggleMenu();dock.appendChild(start);
  const sep=document.createElement('div');sep.className='sep';dock.appendChild(sep);
  c.items.forEach(i=>dock.appendChild(button(i)));
- if(c.showClock){const s=document.createElement('div');s.className='sep';dock.appendChild(s);
+ if(c.showClock && c.modules?.clock!==false){const s=document.createElement('div');s.className='sep';dock.appendChild(s);
   const clock=document.createElement('div');clock.id='clock';clock.innerHTML='<div id="time"></div><div id="date"></div>';dock.appendChild(clock);tick();}
 }
 function tick(){const t=document.getElementById('time'),d=document.getElementById('date');if(!t)return;const n=new Date();
