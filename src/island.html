@@ -1,0 +1,19 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:transparent;color:#fff;overflow:hidden}
+#island{margin:4px auto;width:190px;height:44px;border-radius:999px;background:rgba(8,8,14,.88);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:all .45s cubic-bezier(.2,1.5,.3,1)}
+#island:hover,#island.open{width:320px;height:54px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent,#8b5cf6);box-shadow:0 0 14px var(--accent,#8b5cf6);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.35);opacity:.65}}
+#time{font-weight:750;font-size:17px}#date{font-size:12px;opacity:.7;max-width:0;overflow:hidden;white-space:nowrap;transition:.35s}
+#island:hover #date,#island.open #date{max-width:130px}
+</style></head><body><div id="island"><div class="dot"></div><div id="time">--:--</div><div id="date"></div></div>
+<script>
+const island=document.getElementById('island');
+function tick(){const n=new Date();document.getElementById('time').textContent=n.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('date').textContent=n.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long'});}
+tick();setInterval(tick,1000);
+island.onclick=()=>{island.classList.toggle('open');nova.toggleMenu()};
+function apply(c){document.documentElement.style.setProperty('--accent',c.accent);
+ let el=document.getElementById('custom');if(!el){el=document.createElement('style');el.id='custom';document.head.appendChild(el)}el.textContent=c.customCss||''}
+nova.getConfig().then(apply);nova.onConfig(apply);
+</script></body></html>

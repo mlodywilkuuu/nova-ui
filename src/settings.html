@@ -1,0 +1,77 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Nova UI</title><style>
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#4c1d95,transparent),#0b0b12;color:#f4f4f8}
+header{padding:30px 36px 10px}h1{margin:0;font-size:38px}h1 span{color:#a78bfa}p{color:#aaaabc}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 36px 40px}.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px;backdrop-filter:blur(18px)}
+.card.wide{grid-column:1/-1}h2{margin:0 0 16px;font-size:18px}label{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:13px 0;color:#dddde8}
+input[type=range]{width:180px;accent-color:#8b5cf6}select,input[type=text],input[type=color]{background:#191925;color:#fff;border:1px solid #333344;border-radius:10px;padding:8px}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:12px;padding:10px 15px;font-weight:650;cursor:pointer}button.ghost{background:#232332}button:hover{filter:brightness(1.15)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.theme{height:72px;border-radius:16px;border:2px solid transparent;display:flex;align-items:end;padding:10px;cursor:pointer;font-weight:700}
+.theme.active{border-color:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);padding:10px;border-radius:14px;margin:8px 0}.item .grow{flex:1}.item input{width:64px;text-align:center}
+small{color:#9999aa}@media(max-width:800px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Nova <span>UI</span></h1><p>Twój pasek, ikony, foldery i animacje. Zmiany zapisują się od razu.</p></header>
+<main>
+<section class="card wide"><h2>Motywy</h2><div class="themes" id="themes"></div></section>
+<section class="card"><h2>Wygląd paska</h2>
+<label>Pozycja <select id="position"><option value="bottom">Dół</option><option value="top">Góra</option><option value="left">Lewo</option><option value="right">Prawo</option></select></label>
+<label>Kolor akcentu <input type="color" id="accent"></label>
+<label>Rozmycie <input type="range" id="blur" min="0" max="45"></label>
+<label>Przezroczystość <input type="range" id="opacity" min="15" max="100"></label>
+<label>Zaokrąglenie <input type="range" id="radius" min="0" max="40"></label>
+<label>Automatyczne ukrywanie <input type="checkbox" id="autoHide"></label>
+<label>Zegar <input type="checkbox" id="showClock"></label>
+<label>Wyspa na górze ekranu <input type="checkbox" id="island"></label>
+</section>
+<section class="card"><h2>Ikony i animacje</h2>
+<label>Rozmiar ikon <input type="range" id="iconSize" min="34" max="68"></label>
+<label>Odstępy <input type="range" id="spacing" min="2" max="24"></label>
+<label>Animacja <select id="animation"><option value="bounce">Podskok</option><option value="zoom">Powiększenie</option><option value="slide">Uniesienie</option><option value="spin">Obrót</option><option value="none">Brak</option></select></label>
+<label>Szybkość animacji <input type="range" id="speed" min="80" max="600"></label>
+<p><small>Najedź na ikonę na pasku, żeby zobaczyć efekt.</small></p>
+</section>
+<section class="card wide"><h2>Aplikacje i foldery</h2><div id="items"></div>
+<div class="row"><button id="addApp">+ Dodaj aplikację</button><button id="addFolder" class="ghost">+ Dodaj folder</button>
+<button id="reset" class="ghost">Przywróć domyślne</button><button id="update" class="ghost">Sprawdź aktualizację z GitHub</button></div>
+<p><small>Ikony możesz zmieniać, wpisując emoji. Folder otwiera się po kliknięciu na pasku.</small></p></section>
+<section class="card wide"><h2>Własny CSS</h2>
+<p><small>Wklej kod albo wgraj plik .css. Działa na pasek, wyspę i menu. Przykład: <code>#dock{border-radius:999px} .item{border-radius:50%}</code></small></p>
+<textarea id="css" rows="9" style="width:100%;background:#11111c;color:#d8b4fe;border:1px solid #333344;border-radius:14px;padding:14px;font-family:Consolas,monospace" placeholder="#dock { ... }"></textarea>
+<div class="row" style="margin-top:12px"><button id="applyCss">Zastosuj CSS</button>
+<button id="uploadCss" class="ghost">Wgraj plik .css</button>
+<button id="clearCss" class="ghost">Wyczyść CSS</button>
+<button id="exportTheme" class="ghost">Eksportuj motyw</button>
+<button id="importTheme" class="ghost">Importuj motyw</button></div></section>
+</main>
+<script>
+let cfg;
+const themes=[['glass-dark','Ciemne szkło','linear-gradient(135deg,#26263a,#0c0c16)'],['glass-light','Jasne szkło','linear-gradient(135deg,#fff,#c7d2fe)'],['midnight','Północ','linear-gradient(135deg,#020617,#1e1b4b)'],['neon','Neon','linear-gradient(135deg,#7c3aed,#db2777)'],['forest','Las','linear-gradient(135deg,#064e3b,#052e16)'],['sunset','Zachód','linear-gradient(135deg,#f97316,#831843)']];
+async function save(patch){cfg=await nova.setConfig({...cfg,...patch});render(false)}
+function render(bind=true){
+ document.getElementById('themes').innerHTML=themes.map(([id,name,bg])=>`<div class="theme ${cfg.theme===id?'active':''}" data-id="${id}" style="background:${bg}">${name}</div>`).join('');
+ document.querySelectorAll('.theme').forEach(el=>el.onclick=()=>save({theme:el.dataset.id}));
+ for(const id of ['position','accent','blur','opacity','radius','autoHide','showClock','island','iconSize','spacing','animation','speed']){
+  const el=document.getElementById(id); if(el.type==='checkbox')el.checked=!!cfg[id];else el.value=cfg[id];
+  if(bind)el.oninput=()=>save({[id]:el.type==='checkbox'?el.checked:(el.type==='range'?+el.value:el.value)});
+ }
+ const box=document.getElementById('items');box.innerHTML='';
+ cfg.items.forEach((item,i)=>{
+  const div=document.createElement('div');div.className='item';
+  div.innerHTML=`<input value="${item.icon||'✨'}" maxlength="4"><div class="grow"><b>${item.name}</b><br><small>${item.type==='folder'?((item.children||[]).length+' aplikacji'):(item.path||'')}</small></div>`;
+  const input=div.querySelector('input');input.onchange=()=>{cfg.items[i].icon=input.value;save({items:cfg.items})};
+  const up=document.createElement('button');up.className='ghost';up.textContent='↑';up.onclick=()=>{if(i>0){[cfg.items[i-1],cfg.items[i]]=[cfg.items[i],cfg.items[i-1]];save({items:cfg.items})}};
+  const del=document.createElement('button');del.className='ghost';del.textContent='Usuń';del.onclick=()=>{cfg.items.splice(i,1);save({items:cfg.items})};
+  div.append(up,del);box.appendChild(div);
+ });
+}
+document.getElementById('addApp').onclick=async()=>{const a=await nova.pickApp();if(a){cfg.items.push(a);save({items:cfg.items})}};
+document.getElementById('addFolder').onclick=()=>{cfg.items.push({type:'folder',name:'Nowy folder',icon:'🗂️',children:[{name:'Notatnik',icon:'📝',path:'notepad.exe'},{name:'Kalkulator',icon:'🧮',path:'calc.exe'}]});save({items:cfg.items})};
+document.getElementById('update').onclick=()=>nova.checkUpdate();
+document.getElementById('reset').onclick=async()=>{cfg=await nova.reset();render(false)};
+document.getElementById('applyCss').onclick=()=>save({customCss:document.getElementById('css').value});
+document.getElementById('uploadCss').onclick=async()=>{const css=await nova.pickCss();if(css!==null){document.getElementById('css').value=css;save({customCss:css})}};
+document.getElementById('clearCss').onclick=()=>{document.getElementById('css').value='';save({customCss:''})};
+document.getElementById('exportTheme').onclick=()=>nova.exportTheme();
+document.getElementById('importTheme').onclick=async()=>{const c=await nova.importTheme();if(c){cfg=c;document.getElementById('css').value=c.customCss||'';render(false)}};
+nova.getConfig().then(c=>{cfg=c;document.getElementById('css').value=c.customCss||'';render()});nova.onConfig(c=>{cfg=c;render(false)});
+</script></body></html>

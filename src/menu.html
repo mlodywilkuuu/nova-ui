@@ -1,0 +1,38 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;background:transparent;color:#fff;overflow:hidden}
+#menu{position:absolute;inset:10px;border-radius:30px;background:color-mix(in srgb,var(--bg,#11111c) 82%,transparent);backdrop-filter:blur(32px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 90px rgba(0,0,0,.55);padding:26px;animation:in .32s cubic-bezier(.2,1.4,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(28px) scale(.97)}}
+h1{margin:0;font-size:28px}h1 span{color:var(--accent,#8b5cf6)}p{color:#aaaabc;margin:6px 0 18px}
+#search{width:100%;padding:14px 17px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+#search:focus{border-color:var(--accent,#8b5cf6)}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:20px}
+.app{border:0;border-radius:20px;background:rgba(255,255,255,.06);color:#fff;padding:18px 8px;cursor:pointer;transition:.2s}
+.app:hover{background:color-mix(in srgb,var(--accent,#8b5cf6) 45%,transparent);transform:translateY(-4px) scale(1.03)}
+.app .icon{font-size:34px}.app .name{font-size:13px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer{display:flex;gap:10px;margin-top:20px}footer button{flex:1;padding:12px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:#fff;font-weight:700;cursor:pointer}
+footer button:hover{background:var(--accent,#8b5cf6)}
+</style></head><body><div id="menu">
+<h1>Nova <span>UI</span></h1><p>Co chcesz uruchomić?</p>
+<input id="search" placeholder="Szukaj aplikacji...">
+<div id="grid"></div>
+<footer><button id="settings">Ustawienia i motywy</button><button id="close">Zamknij menu</button></footer>
+</div><script>
+let cfg;const grid=document.getElementById('grid'),search=document.getElementById('search');
+function flat(){const out=[];(cfg.items||[]).forEach(i=>{if(i.type==='folder')(i.children||[]).forEach(c=>out.push(c));else out.push(i)});return out}
+function render(){
+ const q=search.value.toLowerCase();grid.innerHTML='';
+ flat().filter(i=>i.name.toLowerCase().includes(q)).forEach(i=>{
+  const b=document.createElement('button');b.className='app';b.innerHTML=`<div class="icon">${i.icon||'✨'}</div><div class="name">${i.name}</div>`;
+  b.onclick=()=>{nova.launch(i.path);nova.hideMenu()};grid.appendChild(b);
+ });
+}
+function apply(c){cfg=c;document.documentElement.style.setProperty('--accent',c.accent);
+ const themes={'glass-dark':'#11111c','glass-light':'#eef1ff','midnight':'#050510','neon':'#160b2e','forest':'#071a12','sunset':'#2a0f1c'};
+ document.documentElement.style.setProperty('--bg',themes[c.theme]||'#11111c');
+ let el=document.getElementById('custom');if(!el){el=document.createElement('style');el.id='custom';document.head.appendChild(el)}el.textContent=c.customCss||'';
+ render();}
+search.oninput=render;
+document.getElementById('settings').onclick=()=>{nova.openSettings();nova.hideMenu()};
+document.getElementById('close').onclick=()=>nova.hideMenu();
+nova.getConfig().then(apply);nova.onConfig(apply);
+</script></body></html>

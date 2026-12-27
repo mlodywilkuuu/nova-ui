@@ -1,0 +1,55 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{margin:0;overflow:hidden;background:transparent;color:#fff}
+#dock{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;gap:var(--gap);padding:10px 16px;border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);background:color-mix(in srgb,var(--bg) var(--opacity),transparent);backdrop-filter:blur(var(--blur)) saturate(160%);box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform var(--speed) cubic-bezier(.2,1.6,.3,1),opacity var(--speed)}
+body.vertical #dock{flex-direction:column}
+body.autohide #dock{transform:translateY(72%)}body.autohide:hover #dock{transform:none}
+.item{position:relative;width:var(--icon);height:var(--icon);flex:0 0 auto;border:0;border-radius:calc(var(--radius)*.55);background:rgba(255,255,255,.09);color:#fff;font-size:calc(var(--icon)*.52);cursor:pointer;display:grid;place-items:center;transition:transform var(--speed) cubic-bezier(.2,1.8,.3,1),background var(--speed),box-shadow var(--speed)}
+.item:hover{background:color-mix(in srgb,var(--accent) 55%,rgba(255,255,255,.12));box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 55%,transparent)}
+body.anim-bounce .item:hover{transform:translateY(-12px) scale(1.14)}
+body.anim-zoom .item:hover{transform:scale(1.28)}
+body.anim-slide .item:hover{transform:translateY(-7px)}
+body.anim-spin .item:hover{transform:translateY(-8px) rotate(-7deg) scale(1.12)}
+body.anim-none .item:hover{transform:none}
+body.vertical.anim-bounce .item:hover{transform:translateX(12px) scale(1.14)}
+.item:active{transform:scale(.92)!important}
+.label{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(4px);padding:5px 9px;border-radius:8px;background:rgba(10,10,16,.92);font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.18s}
+.item:hover .label{opacity:1;transform:translateX(-50%)}
+.sep{width:1px;height:42px;background:rgba(255,255,255,.2)}body.vertical .sep{width:42px;height:1px}
+#clock{text-align:center;line-height:1.05;min-width:64px}#time{font-size:18px;font-weight:700}#date{font-size:11px;opacity:.75}
+#folder{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(12px) scale(.96);display:none;gap:10px;padding:14px;border-radius:20px;background:rgba(14,14,22,.88);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.5);opacity:0;transition:.2s}
+#folder.open{display:flex;opacity:1;transform:translateX(-50%)}
+</style></head><body>
+<div id="folder"></div><div id="dock"></div>
+<script>
+let cfg;
+const dock=document.getElementById('dock'), folder=document.getElementById('folder');
+const themes={'glass-dark':'#11111c','glass-light':'#eef1ff','midnight':'#050510','neon':'#160b2e','forest':'#071a12','sunset':'#2a0f1c'};
+function button(item,child=false){
+ const b=document.createElement('button');b.className='item';b.innerHTML=`<span>${item.icon||'✨'}</span><span class="label">${item.name}</span>`;
+ b.onclick=()=>{
+   if(item.type==='folder'&&!child){folder.innerHTML='';(item.children||[]).forEach(c=>folder.appendChild(button(c,true)));folder.classList.toggle('open');}
+   else{nova.launch(item.path);folder.classList.remove('open');}
+ };
+ return b;
+}
+function render(c){
+ cfg=c;const r=document.documentElement.style;
+ r.setProperty('--bg',themes[c.theme]||'#11111c');r.setProperty('--accent',c.accent);r.setProperty('--blur',c.blur+'px');
+ r.setProperty('--opacity',c.opacity+'%');r.setProperty('--radius',c.radius+'px');r.setProperty('--icon',c.iconSize+'px');
+ r.setProperty('--gap',c.spacing+'px');r.setProperty('--speed',c.speed+'ms');
+ document.body.className=`anim-${c.animation} ${['left','right'].includes(c.position)?'vertical':''} ${c.autoHide?'autohide':''}`;
+ dock.innerHTML='';
+ const start=button({name:'Menu',icon:'◆'});start.onclick=()=>nova.toggleMenu();dock.appendChild(start);
+ const sep=document.createElement('div');sep.className='sep';dock.appendChild(sep);
+ c.items.forEach(i=>dock.appendChild(button(i)));
+ if(c.showClock){const s=document.createElement('div');s.className='sep';dock.appendChild(s);
+  const clock=document.createElement('div');clock.id='clock';clock.innerHTML='<div id="time"></div><div id="date"></div>';dock.appendChild(clock);tick();}
+}
+function tick(){const t=document.getElementById('time'),d=document.getElementById('date');if(!t)return;const n=new Date();
+ t.textContent=n.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+ d.textContent=n.toLocaleDateString('pl-PL',{day:'numeric',month:'short'});}
+setInterval(tick,1000);
+function applyCss(c){let el=document.getElementById('custom');if(!el){el=document.createElement('style');el.id='custom';document.head.appendChild(el)}el.textContent=c.customCss||''}
+nova.getConfig().then(c=>{render(c);applyCss(c)});nova.onConfig(c=>{render(c);applyCss(c)});
+document.addEventListener('click',e=>{if(!folder.contains(e.target)&&!dock.contains(e.target))folder.classList.remove('open')});
+</script></body></html>
