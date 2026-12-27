@@ -12,26 +12,21 @@ async function checkUpdate(manual=false){
     const info=await getJson(UPDATE_URL);
     const current=require('../package.json').version;
     if(cmpVer(info.version,current)<=0){ if(manual) dialog.showMessageBox({message:'Masz najnowszą wersję Nova UI '+current}); return false; }
-    const zip=path.join(app.getPath('temp'),'Nova-UI-update.zip');
-    await download(info.download,zip);
-    const appDir=path.dirname(process.execPath);
+    const exe=path.join(app.getPath('temp'),'Nova-UI-new.exe');
+    await download(info.download,exe);
+    const st=fs.statSync(exe);
+    if(st.size<1000000) throw new Error('Pobrany plik jest za mały');
+    const target=process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
     const script=path.join(app.getPath('temp'),'nova-update.ps1');
     fs.writeFileSync(script,`
 Start-Sleep -Seconds 2
-$zip='${zip.replace(/'/g,"''")}'
-$dest='${appDir.replace(/'/g,"''")}'
-$tmp=Join-Path $env:TEMP 'nova-ui-new'
-Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
-Expand-Archive -Path $zip -DestinationPath $tmp -Force
-$src=Get-ChildItem $tmp -Directory | Select-Object -First 1
-Copy-Item (Join-Path $src.FullName '*') $dest -Recurse -Force
-Start-Process (Join-Path $dest 'Nova UI.exe')
+Copy-Item '${exe.replace(/'/g,"''")}' '${target.replace(/'/g,"''")}' -Force
+Start-Process '${target.replace(/'/g,"''")}'
 `);
     spawn('powershell.exe',['-ExecutionPolicy','Bypass','-File',script],{detached:true,stdio:'ignore'}).unref();
     app.quit(); return true;
-  }catch(e){ if(manual) dialog.showErrorBox('Aktualizacja','Nie udało się sprawdzić aktualizacji z GitHub.'); return false; }
+  }catch(e){ if(manual) dialog.showErrorBox('Aktualizacja','Nie udało się pobrać aktualizacji: '+e.message); return false; }
 }
-
 let dock, settings, tray, island, menuWin;
 const configPath = () => path.join(app.getPath('userData'), 'config.json');
 const defaults = {
