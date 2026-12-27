@@ -22,5 +22,5 @@
     "dist": "electron-builder --win portable",
     "start": "electron ."
   },
-  "version": "0.5.0"
+  "version": "0.6.0"
 }
